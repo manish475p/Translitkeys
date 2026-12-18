@@ -16,8 +16,12 @@ jobs:
           gradle-version: "8.7"
       - name: Build debug APK
         run: |
+          if [ -z "$(find . -name settings.gradle.kts -not -path './.git/*' | head -n1)" ]; then
+            Z=$(find . -name '*.zip' -not -path './.git/*' | head -n1)
+            if [ -n "$Z" ]; then echo "Unzipping $Z"; mkdir -p unzipped; unzip -oq "$Z" -d unzipped; fi
+          fi
           F=$(find . -name settings.gradle.kts -not -path './.git/*' | head -n1)
-          if [ -z "$F" ]; then echo "settings.gradle.kts not found in repo. Files:"; find . -not -path './.git/*' | head -50; exit 1; fi
+          if [ -z "$F" ]; then echo "settings.gradle.kts not found. Files:"; find . -not -path './.git/*' | head -50; exit 1; fi
           cd "$(dirname "$F")"
           echo "Building in $(pwd)"
           gradle assembleDebug --stacktrace
